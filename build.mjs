@@ -30,7 +30,7 @@ function copyStatic() {
   // Manifest cho bản triển khai lên máy chủ HTTPS (GitHub Pages, ...)
   if (urlArg) {
     const base = urlArg.slice(6).replace(/\/?$/, '/');
-    const m = readFileSync('manifest.xml', 'utf8').replaceAll('https://localhost:3000/', base);
+    const m = readFileSync('manifest.xml', 'utf8').replaceAll('https://localhost:3000/', base).replace('<AppDomain>https://localhost:3000</AppDomain>', '<AppDomain>' + new URL(base).origin + '</AppDomain>');
     writeFileSync(`${outdir}/manifest.xml`, m);
     console.log('Đã tạo dist/manifest.xml cho', base);
   }

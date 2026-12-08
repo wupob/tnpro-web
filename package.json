@@ -1,0 +1,28 @@
+{
+  "name": "tnpro-web",
+  "version": "0.1.0",
+  "description": "Add-in Word tạo đề kiểm tra Toán (Office.js) - ngân hàng câu hỏi, ma trận, trộn đề 3 phần",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev-server": "node build.mjs --serve",
+    "start": "office-addin-debugging start manifest.xml desktop --app word",
+    "stop": "office-addin-debugging stop manifest.xml",
+    "validate": "office-addin-manifest validate manifest.xml",
+    "test": "node --test test/*.test.js"
+  },
+  "config": { "dev-server-port": 3000 },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "mathml2omml": "^0.5.0",
+    "temml": "^0.14.0"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.9.0",
+    "esbuild": "^0.28.0",
+    "office-addin-debugging": "^7.0.0",
+    "office-addin-dev-certs": "^3.0.0",
+    "office-addin-manifest": "^2.0.0"
+  }
+}

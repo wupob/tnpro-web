@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TNPro Web</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">TNPro <span>Web</span></div>
+    <nav id="tabs">
+      <button data-tab="import" class="active">Nhập</button>
+      <button data-tab="bank">Ngân hàng</button>
+      <button data-tab="matrix">Ma trận</button>
+      <button data-tab="exam">Tạo đề</button>
+      <button data-tab="settings" title="Cài đặt">⚙</button>
+    </nav>
+  </header>
+  <div id="status" class="status" hidden></div>
+
+  <!-- NHẬP -->
+  <section id="tab-import" class="tab active">
+    <details class="help">
+      <summary>Quy ước soạn câu hỏi</summary>
+      <ul>
+        <li><b>Câu 1.</b> mở đầu mỗi câu. Có thể chia <b>PHẦN I / II / III</b>.</li>
+        <li>Trắc nghiệm: <b>A.</b> <b>B.</b> <b>C.</b> <b>D.</b> (dấu chấm + khoảng trắng), <u>gạch chân</u> hoặc tô đỏ chữ cái đáp án đúng.</li>
+        <li>Đúng/Sai: các ý <b>a)</b> <b>b)</b> <b>c)</b> <b>d)</b>, gạch chân chữ cái của ý đúng, hoặc dòng <b>Đáp án: ĐSĐS</b>.</li>
+        <li>Trả lời ngắn: thêm dòng <b>Đáp án: 2,5</b>.</li>
+        <li><b>Lời giải</b> / <b>Hướng dẫn giải</b>: phần lời giải sau đó.</li>
+        <li>Mức độ: thẻ (NB) (TH) (VD) (VDC) trong câu dẫn, hoặc chọn mặc định bên dưới.</li>
+        <li>Công thức: Equation của Word, hoặc LaTeX trong <code>$...$</code>.</li>
+      </ul>
+    </details>
+    <div class="grid2">
+      <label>Chủ đề<input id="imp-topic" list="dl-topics" placeholder="VD: Nguyên hàm" /></label>
+      <label>Dạng<input id="imp-cat" list="dl-cats" placeholder="(tùy chọn)" /></label>
+      <label>Mức độ mặc định
+        <select id="imp-level"><option value="1">1 - Nhận biết</option><option value="2">2 - Thông hiểu</option><option value="3">3 - Vận dụng</option><option value="4">4 - Vận dụng cao</option></select>
+      </label>
+      <label>Loại mặc định
+        <select id="imp-type"><option value="">Tự nhận</option><option value="mcq">Trắc nghiệm</option><option value="tf">Đúng/Sai</option><option value="short">Trả lời ngắn</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="btn-read-sel" class="primary">Đọc vùng chọn</button>
+      <button id="btn-read-doc">Đọc cả tài liệu</button>
+      <label class="filebtn">Mở .docx<input id="file-docx" type="file" accept=".docx" hidden /></label>
+    </div>
+    <div class="row">
+      <button id="btn-reformat" title="Đọc vùng chọn rồi thay bằng bản đã chuẩn hóa (giữ đánh dấu đáp án)">Chuẩn hóa vùng chọn</button>
+    </div>
+    <div id="imp-summary" class="muted"></div>
+    <div id="imp-list" class="qlist"></div>
+    <div class="row sticky" id="imp-actions" hidden>
+      <button id="btn-imp-save" class="primary">Lưu vào ngân hàng</button>
+      <button id="btn-imp-basket">Thêm thẳng vào đề</button>
+      <button id="btn-imp-clear">Bỏ</button>
+    </div>
+  </section>
+
+  <!-- NGÂN HÀNG -->
+  <section id="tab-bank" class="tab">
+    <div class="grid2">
+      <label>Chủ đề<select id="f-topic"></select></label>
+      <label>Dạng<select id="f-cat"></select></label>
+      <label>Loại<select id="f-type"><option value="">Tất cả</option><option value="mcq">Trắc nghiệm</option><option value="tf">Đúng/Sai</option><option value="short">Trả lời ngắn</option></select></label>
+      <label>Mức độ<select id="f-level"><option value="">Tất cả</option><option value="1">1 - NB</option><option value="2">2 - TH</option><option value="3">3 - VD</option><option value="4">4 - VDC</option></select></label>
+    </div>
+    <input id="f-text" type="search" placeholder="Tìm trong câu dẫn..." />
+    <div class="row between">
+      <span id="bank-count" class="muted"></span>
+      <label class="chk"><input type="checkbox" id="bank-selall" /> Chọn trang</label>
+    </div>
+    <div id="bank-list" class="qlist"></div>
+    <div class="row pager"><button id="pg-prev">‹</button><span id="pg-info"></span><button id="pg-next">›</button></div>
+    <div class="row sticky">
+      <button id="btn-bank-basket" class="primary">Thêm vào đề</button>
+      <button id="btn-bank-insert">Chèn vào Word</button>
+      <button id="btn-bank-edit">Sửa thông tin</button>
+      <button id="btn-bank-del" class="danger">Xóa</button>
+    </div>
+    <div class="row">
+      <button id="btn-bank-export">Xuất JSON</button>
+      <label class="filebtn">Nhập JSON<input id="file-json" type="file" accept=".json" hidden /></label>
+      <button id="btn-bank-dups">Tìm câu trùng</button>
+    </div>
+  </section>
+
+  <!-- MA TRẬN -->
+  <section id="tab-matrix" class="tab">
+    <p class="muted">Mỗi dòng: lấy ngẫu nhiên số câu theo chủ đề / dạng / loại / mức độ. Ô trống = tất cả.</p>
+    <div id="mx-rows"></div>
+    <div class="row">
+      <button id="btn-mx-add">+ Thêm dòng</button>
+      <button id="btn-mx-2025" title="12 câu TN, 4 câu Đ/S, 6 câu trả lời ngắn">Khung đề 2025</button>
+      <button id="btn-mx-clear">Xóa ma trận</button>
+    </div>
+    <div id="mx-total" class="muted"></div>
+    <div class="row">
+      <button id="btn-mx-build" class="primary">Lấy câu vào đề</button>
+      <label class="chk"><input type="checkbox" id="mx-append" /> Giữ câu đang có trong đề</label>
+    </div>
+    <h3>Thống kê ngân hàng</h3>
+    <div id="mx-stats" class="stats"></div>
+  </section>
+
+  <!-- TẠO ĐỀ -->
+  <section id="tab-exam" class="tab">
+    <div id="basket-summary" class="card"></div>
+    <details>
+      <summary>Danh sách câu trong đề</summary>
+      <div id="basket-list" class="qlist small"></div>
+      <button id="btn-basket-clear" class="danger">Xóa hết câu trong đề</button>
+    </details>
+    <details open>
+      <summary>Tiêu đề đề thi</summary>
+      <div class="grid2">
+        <label>Sở / Phòng<input id="h-dept" value="SỞ GIÁO DỤC VÀ ĐÀO TẠO" /></label>
+        <label>Trường<input id="h-school" value="TRƯỜNG THPT" /></label>
+        <label>Tên kỳ thi<input id="h-title" value="ĐỀ KIỂM TRA" /></label>
+        <label>Năm học<input id="h-year" value="" placeholder="Năm học 2026 - 2027" /></label>
+        <label>Môn<input id="h-subject" value="TOÁN 12" /></label>
+        <label>Thời gian (phút)<input id="h-time" type="number" value="90" /></label>
+      </div>
+    </details>
+    <details open>
+      <summary>Trộn đề</summary>
+      <div class="grid2">
+        <label>Số mã đề<input id="x-count" type="number" min="1" max="50" value="4" /></label>
+        <label>Mã đề bắt đầu<input id="x-start" type="number" value="101" /></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="x-randcodes" /> Mã đề ngẫu nhiên (3 chữ số)</label>
+      <label class="chk"><input type="checkbox" id="x-shq" checked /> Đảo thứ tự câu</label>
+      <label class="chk"><input type="checkbox" id="x-level" checked /> Giữ thứ tự theo mức độ (dễ → khó)</label>
+      <label class="chk"><input type="checkbox" id="x-sho" checked /> Đảo phương án A B C D (tự khóa câu "Cả A và B"...)</label>
+      <label class="chk"><input type="checkbox" id="x-shs" /> Đảo các ý a) b) c) d) câu Đúng/Sai</label>
+      <label class="chk"><input type="checkbox" id="x-orig" /> Mã đầu tiên giữ nguyên thứ tự gốc</label>
+      <label class="chk"><input type="checkbox" id="x-cont" /> Đánh số câu liên tục qua các phần</label>
+      <label class="chk"><input type="checkbox" id="x-key" checked /> Kèm bảng đáp án cuối file</label>
+      <label class="chk"><input type="checkbox" id="x-sol" /> Tạo thêm file đề có lời giải</label>
+    </details>
+    <div class="row sticky">
+      <button id="btn-x-new" class="primary">Tạo đề (tài liệu mới)</button>
+      <button id="btn-x-insert">Chèn vào tài liệu này</button>
+    </div>
+    <div class="row">
+      <button id="btn-x-download">Tải .docx</button>
+      <button id="btn-x-csv">Tải đáp án .csv</button>
+    </div>
+    <div id="x-result" class="muted"></div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section id="tab-settings" class="tab">
+    <div class="grid2">
+      <label>Phông chữ<input id="s-font" value="Times New Roman" /></label>
+      <label>Cỡ chữ<input id="s-size" type="number" value="12" step="0.5" /></label>
+    </div>
+    <button id="btn-s-save" class="primary">Lưu cài đặt</button>
+    <h3>Dữ liệu</h3>
+    <p class="muted" id="s-info"></p>
+    <div class="row">
+      <button id="btn-s-sample">Nạp ngân hàng TNPro Toán 12</button>
+      <button id="btn-s-clear" class="danger">Xóa toàn bộ ngân hàng</button>
+    </div>
+    <p class="muted">Ngân hàng được lưu trên máy này (trong bộ nhớ của add-in). Hãy <b>Xuất JSON</b> định kỳ để sao lưu hoặc chuyển sang máy khác.</p>
+  </section>
+
+  <dialog id="dlg-edit">
+    <form method="dialog">
+      <h3>Sửa thông tin <span id="edit-n"></span> câu</h3>
+      <label>Chủ đề<input id="e-topic" list="dl-topics" placeholder="(giữ nguyên)" /></label>
+      <label>Dạng<input id="e-cat" list="dl-cats" placeholder="(giữ nguyên)" /></label>
+      <label>Mức độ<select id="e-level"><option value="">(giữ nguyên)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Xếp phương án<select id="e-layout"><option value="">(giữ nguyên)</option><option value="0">Tự động</option><option value="4">4 phương án/dòng</option><option value="2">2 phương án/dòng</option><option value="1">1 phương án/dòng</option></select></label>
+      <label class="chk"><input type="checkbox" id="e-lock" /> Không đảo phương án</label>
+      <div class="row"><button value="ok" class="primary">Lưu</button><button value="cancel">Hủy</button></div>
+    </form>
+  </dialog>
+
+  <datalist id="dl-topics"></datalist>
+  <datalist id="dl-cats"></datalist>
+  <script src="taskpane.js"></script>
+</body>
+</html>

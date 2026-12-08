@@ -28,6 +28,7 @@ function status(msg, kind = '') {
   const el = $('status');
   el.hidden = !msg;
   el.className = 'status ' + kind;
+  el.onclick = () => (el.hidden = true);
   el.textContent = msg || '';
   clearTimeout(statusTimer);
   if (msg && kind !== 'busy') statusTimer = setTimeout(() => (el.hidden = true), kind === 'err' ? 12000 : 6000);
@@ -272,6 +273,10 @@ function renderBasket() {
   $('basket-summary').innerHTML = qs.length
     ? `<b>Đề hiện có ${qs.length} câu</b>: Phần I ${c('mcq')} câu · Phần II ${c('tf')} câu · Phần III ${c('short')} câu<br><span class="muted">Mức độ: NB ${lv[0]} · TH ${lv[1]} · VD ${lv[2]} · VDC ${lv[3]}</span>${invalid ? `<br><span style="color:#c62828">${invalid} câu thiếu đáp án/phương án, sẽ được trình bày nhưng bảng đáp án có dấu ?</span>` : ''}`
     : 'Đề chưa có câu nào. Thêm câu từ tab <b>Ngân hàng</b> hoặc lấy theo <b>Ma trận</b>.';
+  ['btn-x-new', 'btn-x-insert', 'btn-x-download', 'btn-x-csv'].forEach((id) => {
+    $(id).disabled = !qs.length;
+    $(id).title = qs.length ? '' : 'Đề chưa có câu hỏi: lấy câu ở tab Ma trận hoặc Ngân hàng trước';
+  });
   $('basket-list').innerHTML = qs.map((q) => questionCard(q, { checkbox: false, extraBtns: `<button class="mini" data-rm="${q.id}">Bỏ khỏi đề</button>` })).join('');
 }
 function setBasket(ids) {
